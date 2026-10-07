@@ -104,7 +104,7 @@ export default function securityHeaders(options: SecurityHeadersOptions = {}): A
           await writeVercel(fileURLToPath(root), renderVercelHeaders(rules), targets.vercel, logger);
         }
 
-        if ((targets.node ?? true) && adapterName === '@astrojs/node') {
+        if ((targets.node ?? true) && adapterName === '@astrojs/node' && pages.length > 0) {
           const file = join(fileURLToPath(outDir), NODE_HEADERS_FILE);
           await mkdir(fileURLToPath(outDir), { recursive: true });
           await writeFile(file, JSON.stringify(renderNodeHeaders(config, pages), null, 2));
