@@ -167,6 +167,17 @@ describe('static output', () => {
     expect(withCsp[1]?.headers['Content-Security-Policy']).toContain("frame-ancestors 'self'");
   });
 
+  it('moves a CSP shared by every page into the global block', () => {
+    const same = [
+      { pathname: '/', csp: "script-src 'sha256-x'" },
+      { pathname: '/about/', csp: "script-src 'sha256-x'" },
+    ];
+    const rules = buildRules(resolveConfig({ csp: 'astro' }), same, { trailingSlash: 'always' });
+    expect(rules).toHaveLength(1);
+    expect(rules[0]?.headers['Content-Security-Policy']).toContain("script-src 'sha256-x'");
+    expect(rules[0]?.headers['Content-Security-Policy']).toContain("frame-ancestors 'self'");
+  });
+
   it('renders a _headers file with detach lines', () => {
     const text = renderHeadersFile(buildRules(config, pages, { trailingSlash: 'always' }));
     expect(text).toContain('/*\n  X-Content-Type-Options: nosniff');

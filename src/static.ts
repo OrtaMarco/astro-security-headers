@@ -98,11 +98,33 @@ export function buildRules(
   opts: { trailingSlash?: 'always' | 'never' | 'ignore' } = {},
 ): Rule[] {
   const rules: Rule[] = [];
-  const withCsp = pages.filter((p): p is { pathname: string; csp: string } => p.csp !== null);
   const global = { ...config.headers };
   const gKey = cspKey(global);
   const ourCsp = gKey ? global[gKey] : undefined;
-  if (withCsp.length > 0 && gKey) delete global[gKey];
+
+  const perPage = pages
+    .filter((p): p is { pathname: string; csp: string } => p.csp !== null)
+    .map((page) => {
+      const override = headersForPath(config, page.pathname);
+      const key = cspKey(override);
+      return {
+        pathname: page.pathname,
+        name: key ?? 'Content-Security-Policy',
+        value: mergeCsp(page.csp, key ? override[key] : ourCsp),
+      };
+    });
+
+  // Astro unifies the hashes of the whole site, so most sites end up with one policy for every
+  // page: that one goes in the global block. Otherwise each page gets its own block.
+  const distinct = new Set(perPage.map((p) => p.value));
+  const uniform = perPage.length > 0 && distinct.size === 1;
+  if (uniform) {
+    const first = perPage[0]!;
+    if (gKey) delete global[gKey];
+    global[first.name] = first.value;
+  } else if (perPage.length > 0 && gKey) {
+    delete global[gKey];
+  }
   rules.push({ source: '/*', headers: global, remove: [] });
 
   for (const route of config.routes) {
@@ -110,17 +132,14 @@ export function buildRules(
     rules.push({ source: route.pattern, headers, remove });
   }
 
-  for (const page of withCsp) {
-    const override = headersForPath(config, page.pathname);
-    const key = cspKey(override);
-    const extra = key ? override[key] : ourCsp;
-    const value = mergeCsp(page.csp, extra);
-    const name = key ?? 'Content-Security-Policy';
-    const sources = new Set([page.pathname]);
-    if (opts.trailingSlash !== 'always' && page.pathname !== '/' && page.pathname.endsWith('/')) {
-      sources.add(page.pathname.slice(0, -1));
+  if (!uniform) {
+    for (const page of perPage) {
+      const sources = new Set([page.pathname]);
+      if (opts.trailingSlash !== 'always' && page.pathname !== '/' && page.pathname.endsWith('/')) {
+        sources.add(page.pathname.slice(0, -1));
+      }
+      for (const source of sources) rules.push({ source, headers: { [page.name]: page.value }, remove: [] });
     }
-    for (const source of sources) rules.push({ source, headers: { [name]: value }, remove: [] });
   }
   return rules;
 }

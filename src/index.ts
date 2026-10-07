@@ -37,6 +37,8 @@ export default function securityHeaders(options: SecurityHeadersOptions = {}): A
   let clientDir = root;
   let trailingSlash: 'always' | 'never' | 'ignore' = 'ignore';
   let adapterName: string | undefined;
+  /** CSP per prerendered page when the adapter asked Astro for `staticHeaders` (no `<meta>` then). */
+  const adapterCsp = new Map<string, string>();
 
   return {
     name: NAME,
@@ -75,10 +77,21 @@ export default function securityHeaders(options: SecurityHeadersOptions = {}): A
         adapterName = astroConfig.adapter?.name;
       },
 
+      'astro:build:generated': ({ routeToHeaders }) => {
+        adapterCsp.clear();
+        for (const [pathname, { headers }] of routeToHeaders) {
+          const csp = headers.get('content-security-policy');
+          if (csp) adapterCsp.set(normalize(pathname), csp);
+        }
+      },
+
       'astro:build:done': async ({ logger }) => {
         const dir = [clientDir, outDir].map((u) => fileURLToPath(u)).find((d) => existsSync(d));
         if (!dir) return;
-        const pages: PageCsp[] = await scanPages(dir);
+        const pages: PageCsp[] = (await scanPages(dir)).map((p) => ({
+          ...p,
+          csp: p.csp ?? adapterCsp.get(normalize(p.pathname)) ?? null,
+        }));
         const rules = buildRules(config, pages, { trailingSlash });
 
         const wantHeadersFile = targets.headersFile ?? adapterName !== '@astrojs/node';
@@ -100,6 +113,11 @@ export default function securityHeaders(options: SecurityHeadersOptions = {}): A
       },
     },
   };
+}
+
+/** Astro keys `routeToHeaders` without the trailing slash, the built files with it. */
+function normalize(pathname: string): string {
+  return pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
 }
 
 async function writeVercel(
