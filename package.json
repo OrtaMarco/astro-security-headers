@@ -1,0 +1,73 @@
+{
+  "name": "astro-security-headers",
+  "version": "0.1.0",
+  "description": "Astro integration that emits correct security headers in every mode: SSR middleware and static (_headers, vercel.json). Presets, CSP that cooperates with Astro's built-in security.csp, and a `check <url>` grader.",
+  "keywords": [
+    "astro",
+    "astro-integration",
+    "withastro",
+    "security",
+    "security-headers",
+    "csp",
+    "content-security-policy",
+    "hsts",
+    "netlify",
+    "cloudflare-pages",
+    "vercel"
+  ],
+  "license": "MIT",
+  "author": "Marco Orta",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OrtaMarco/astro-security-headers.git"
+  },
+  "bugs": {
+    "url": "https://github.com/OrtaMarco/astro-security-headers/issues"
+  },
+  "homepage": "https://github.com/OrtaMarco/astro-security-headers#readme",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.es.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./middleware": {
+      "types": "./dist/middleware.d.ts",
+      "default": "./dist/middleware.js"
+    },
+    "./check": {
+      "types": "./dist/check/index.d.ts",
+      "default": "./dist/check/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "astro-security-headers": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+  },
+  "peerDependencies": {
+    "astro": "^6.0.0 || ^7.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/node": "^11.1.7",
+    "@types/node": "^24.0.0",
+    "astro": "^7.3.6",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}
