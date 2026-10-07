@@ -1,4 +1,5 @@
-import { spawn, type ChildProcess } from 'node:child_process';
+import { execFile, spawn, type ChildProcess } from 'node:child_process';
+import { promisify } from 'node:util';
 import { readFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import node from '@astrojs/node';
@@ -112,5 +113,23 @@ describe('SSR build with @astrojs/node', () => {
     const entries = JSON.parse(await readFile(`${dist}_headers.json`, 'utf8')) as Array<{ pathname: string }>;
     expect(entries[0]?.pathname).toBe('/prerendered/');
     await expect(readFile(`${dist}client/_headers`, 'utf8')).rejects.toThrow();
+  });
+});
+
+describe('check CLI against the fixture server', () => {
+  const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
+
+  it('grades an SSR page: every check but HSTS (plain HTTP) passes', async () => {
+    const { stdout } = await promisify(execFile)('node', [cli, 'check', `${base}/`, '--json']);
+    const report = JSON.parse(stdout);
+    const failing = report.checks.filter((c: { status: string }) => c.status === 'fail').map((c: { id: string }) => c.id);
+    expect(failing).toEqual(['hsts']);
+    expect(report.checks.find((c: { id: string }) => c.id === 'csp').status).toBe('pass');
+    expect(report.score).toBeGreaterThanOrEqual(80);
+  });
+
+  it('exits 1 below --min and 2 on bad input', async () => {
+    await expect(promisify(execFile)('node', [cli, 'check', `${base}/`, '--min', 'A+'])).rejects.toMatchObject({ code: 1 });
+    await expect(promisify(execFile)('node', [cli, 'check', `${base}/`, '--min', 'Z'])).rejects.toMatchObject({ code: 2 });
   });
 });
