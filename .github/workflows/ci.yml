@@ -18,5 +18,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      # Las pruebas importan de dist/, así que el typecheck necesita el build hecho.
+      - run: npm run build
       - run: npm run typecheck
       - run: npm test
