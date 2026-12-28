@@ -5,9 +5,25 @@ pages — and a command that grades the result on your deployed site.
 
 *Versión en español: [README.es.md](./README.es.md).*
 
+> **Not published to npm yet.** `npm i astro-security-headers` and `npx astro-security-headers` won't
+> work until the first release. For now, build it and run the CLI from a local checkout.
+
+## Run the CLI from a local checkout
+
+Requires Node >= 22.23.4. From the repository root:
+
 ```bash
-npm i astro-security-headers
+npm ci
+npm run build   # compiles src/ to dist/
+node dist/cli.js check https://your-site.example
 ```
+
+`dist/` is not committed, so build again after changing or updating the source.
+`node dist/cli.js --help` lists the options.
+
+## Usage in Astro
+
+With the package installed in your project:
 
 ```js
 // astro.config.mjs
@@ -17,10 +33,6 @@ import securityHeaders from 'astro-security-headers';
 export default defineConfig({
   integrations: [securityHeaders({ csp: 'astro' })],
 });
-```
-
-```bash
-npx astro-security-headers check https://your-site.example
 ```
 
 ## Why
@@ -126,10 +138,10 @@ the file already has a `headers` array it is left alone and a warning is printed
 
 ## `check` — grade a deployed site
 
-Illustrative output:
+From the local checkout, once built (illustrative output):
 
 ```
-$ npx astro-security-headers check https://example.com --min B
+$ node dist/cli.js check https://example.com --min B
 https://example.com/  (HTTP 200)
 Grade A  ·  92/100
 
