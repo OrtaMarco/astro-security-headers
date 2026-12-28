@@ -5,12 +5,23 @@ pages — and a command that grades the result on your deployed site.
 
 *Versión en español: [README.es.md](./README.es.md).*
 
-> **Not published to npm yet.** `npm i astro-security-headers` and `npx astro-security-headers` won't
-> work until the first release. For now, build it and run the CLI from a local checkout.
+## Installation
 
-## Run the CLI from a local checkout
+Requires Node >= 22.12.0. In your Astro project:
 
-Requires Node >= 22.23.4. From the repository root:
+```bash
+npm install astro-security-headers
+```
+
+To grade a deployed site without adding the package to a project:
+
+```bash
+npx astro-security-headers check https://your-site.example
+```
+
+### Run the CLI from a local checkout
+
+To work on the source or try unreleased changes. Requires Node >= 22.23.4. From the repository root:
 
 ```bash
 npm ci
@@ -138,10 +149,11 @@ the file already has a `headers` array it is left alone and a warning is printed
 
 ## `check` — grade a deployed site
 
-From the local checkout, once built (illustrative output):
+Illustrative output (from a built local checkout, use `node dist/cli.js` instead of
+`npx astro-security-headers`):
 
 ```
-$ node dist/cli.js check https://example.com --min B
+$ npx astro-security-headers check https://example.com --min B
 https://example.com/  (HTTP 200)
 Grade A  ·  92/100
 

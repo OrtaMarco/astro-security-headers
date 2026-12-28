@@ -5,13 +5,24 @@ prerenderizadas/estáticas— y un comando que califica el resultado de tu sitio
 
 *English version: [README.md](./README.md).*
 
-> **Aún sin publicar en npm.** `npm i astro-security-headers` y `npx astro-security-headers` no
-> funcionarán hasta la primera versión publicada. Por ahora, compílalo y ejecuta la CLI desde un
-> checkout local.
+## Instalación
 
-## Ejecutar la CLI desde un checkout local
+Requiere Node >= 22.12.0. En tu proyecto de Astro:
 
-Requiere Node >= 22.23.4. Desde la raíz del repositorio:
+```bash
+npm install astro-security-headers
+```
+
+Para calificar un sitio desplegado sin añadir el paquete a un proyecto:
+
+```bash
+npx astro-security-headers check https://tu-sitio.example
+```
+
+### Ejecutar la CLI desde un checkout local
+
+Para trabajar en el código o probar cambios aún sin versión. Requiere Node >= 22.23.4. Desde la raíz
+del repositorio:
 
 ```bash
 npm ci
@@ -101,11 +112,11 @@ Sin `staticHeaders: true` el adaptador sirve las páginas prerenderizadas **sin*
 
 ## `check`: califica un sitio desplegado
 
-Desde el checkout local, ya compilado:
-
 ```bash
-node dist/cli.js check https://example.com --min B
+npx astro-security-headers check https://example.com --min B
 ```
+
+Desde un checkout local ya compilado, usa `node dist/cli.js` en lugar de `npx astro-security-headers`.
 
 Opciones: `--json`, `--min <A+|A|B|C|D|F>` (código de salida 1 si queda por debajo; útil en CI),
 `--timeout <ms>`. La escala es propia de este proyecto (100 puntos), **no** el algoritmo de

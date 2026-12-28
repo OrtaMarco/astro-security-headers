@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.1.0 — 2026-12-27
 
 - `securityHeaders()` Astro integration with `balanced` / `strict` / `off` presets, per-header
   and per-route overrides.
